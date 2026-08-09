@@ -16,14 +16,14 @@ RUNTIME_DIR=$ZET_HOME/runtime
 COMPILER=$ZET_HOME/bin/zet-compiler
 
 if [ ! -x "$COMPILER" ]; then
-  echo "[ZET HATA] Derleyici bulunamadı veya çalıştırılabilir değil: $COMPILER" >&2
-  echo "Paketi yeniden indirip tamamen çıkartın." >&2
+  echo "[ZET HATA] Derleyici bulunamadi veya calistirilabilir degil: $COMPILER" >&2
+  echo "Paketi yeniden indirip tamamen cikartin." >&2
   exit 1
 fi
 
 if [ ! -f "$RUNTIME_DIR/Cargo.toml" ]; then
-  echo "[ZET HATA] Runtime bulunamadı: $RUNTIME_DIR" >&2
-  echo "Paketi yeniden indirip tamamen çıkartın." >&2
+  echo "[ZET HATA] Runtime bulunamadi: $RUNTIME_DIR" >&2
+  echo "Paketi yeniden indirip tamamen cikartin." >&2
   exit 1
 fi
 
@@ -34,27 +34,15 @@ if [ "$#" -eq 0 ]; then
 fi
 
 case "$1" in
-  --help|-h|--version|-V|--lsp)
+  --help|-h|--version|-V|--lsp|new)
     exec "$COMPILER" "$@"
     ;;
 esac
 
-USER_FILE=$1
-case "$USER_FILE" in
-  /*) ;;
-  *) USER_FILE=$PWD/$USER_FILE ;;
-esac
-
-if [ ! -f "$USER_FILE" ]; then
-  echo "[ZET HATA] Dosya bulunamadı: $USER_FILE" >&2
-  exit 1
-fi
-
 if ! command -v cargo >/dev/null 2>&1; then
-  echo "[ZET HATA] Rust/Cargo bulunamadı." >&2
+  echo "[ZET HATA] Rust/Cargo bulunamadi." >&2
   echo "Rust stable kurun: https://rustup.rs" >&2
   exit 1
 fi
 
-shift
-exec "$COMPILER" "$USER_FILE" "$@"
+exec "$COMPILER" "$@"

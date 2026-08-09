@@ -1,14 +1,14 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title Zet Lang v0.4.5 Kurulum
+title Zet Lang v0.5.0 Kurulum
 color 0A
 
 set "SOURCE_DIR=%~dp0"
 set "TARGET_DIR=%LOCALAPPDATA%\Programs\Zet"
 
 echo ==========================================
-echo         ZET LANG v0.4.5 KURULUM
+echo         ZET LANG v0.5.0 KURULUM
 echo ==========================================
 echo.
 
@@ -54,6 +54,8 @@ echo   %TARGET_DIR%
 echo.
 echo Yeni bir terminal acip su komutlari kullanin:
 echo   zet --version
+echo   zet new merhaba
+echo   cd merhaba ^&^& zet run
 echo   zet "%TARGET_DIR%\ornek.zt"
 echo.
 echo Not: Ilk program calistirmasi Rust bagimliliklarini

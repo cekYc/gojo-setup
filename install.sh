@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-VERSION=0.4.5
+VERSION=0.5.0
 PACKAGE_DIR=$(CDPATH= cd -P -- "$(dirname -- "$0")" >/dev/null 2>&1 && pwd)
 DATA_ROOT=${XDG_DATA_HOME:-"$HOME/.local/share"}
 BIN_ROOT=${XDG_BIN_HOME:-"$HOME/.local/bin"}

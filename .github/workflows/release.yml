@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  ZET_VERSION: 0.5.0
+  ZET_VERSION: 0.6.0
 
 jobs:
   build:

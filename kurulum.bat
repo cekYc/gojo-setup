@@ -1,25 +1,27 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title Zet Lang v0.5.0 Kurulum
+title Zet Lang v0.6.0 Kurulum
 color 0A
 
 set "SOURCE_DIR=%~dp0"
 set "TARGET_DIR=%LOCALAPPDATA%\Programs\Zet"
 
 echo ==========================================
-echo         ZET LANG v0.5.0 KURULUM
+echo         ZET LANG v0.6.0 KURULUM
 echo ==========================================
 echo.
 
 echo [1/5] Gereksinimler kontrol ediliyor...
 where cargo >nul 2>&1
 if errorlevel 1 goto :no_rust
+where git >nul 2>&1
+if errorlevel 1 goto :no_git
 
 if not exist "%SOURCE_DIR%bin\zet-compiler.exe" goto :broken_package
 if not exist "%SOURCE_DIR%runtime\Cargo.toml" goto :broken_package
 if not exist "%SOURCE_DIR%zet.bat" goto :broken_package
-echo       Rust ve paket dosyalari hazir.
+echo       Rust, Git ve paket dosyalari hazir.
 
 echo [2/5] Kurulum klasoru hazirlaniyor...
 if not exist "%TARGET_DIR%" mkdir "%TARGET_DIR%"
@@ -71,6 +73,17 @@ echo [HATA] Rust bulunamadi.
 echo Zet programlari yerel makine koduna derlemek icin Rust gerektirir.
 echo https://rustup.rs adresinden Rust'i kurup bu dosyayi yeniden calistirin.
 start "" "https://rustup.rs/"
+echo.
+pause
+exit /b 1
+
+:no_git
+color 0C
+echo.
+echo [HATA] Git bulunamadi.
+echo Zet paket yoneticisi Git depolarini kullanir.
+echo https://git-scm.com adresinden Git'i kurup bu dosyayi yeniden calistirin.
+start "" "https://git-scm.com/download/win"
 echo.
 pause
 exit /b 1

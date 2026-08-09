@@ -37,6 +37,14 @@ case "$1" in
   --help|-h|--version|-V|--lsp|new)
     exec "$COMPILER" "$@"
     ;;
+  add|remove|install|update)
+    if ! command -v git >/dev/null 2>&1; then
+      echo "[ZET HATA] Git bulunamadi." >&2
+      echo "Paket komutlari icin Git kurun: https://git-scm.com" >&2
+      exit 1
+    fi
+    exec "$COMPILER" "$@"
+    ;;
 esac
 
 if ! command -v cargo >/dev/null 2>&1; then

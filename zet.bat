@@ -17,9 +17,19 @@ if /I "%~1"=="--version" goto :compiler_command
 if /I "%~1"=="-V" goto :compiler_command
 if /I "%~1"=="--lsp" goto :compiler_command
 if /I "%~1"=="new" goto :compiler_command
+if /I "%~1"=="add" goto :package_command
+if /I "%~1"=="remove" goto :package_command
+if /I "%~1"=="install" goto :package_command
+if /I "%~1"=="update" goto :package_command
 
 where cargo >nul 2>&1
 if errorlevel 1 goto :no_rust
+
+goto :compiler_command
+
+:package_command
+where git >nul 2>&1
+if errorlevel 1 goto :no_git
 
 :compiler_command
 "%COMPILER%" %*
@@ -42,4 +52,9 @@ exit /b 1
 :no_rust
 echo [ZET HATA] Rust/Cargo bulunamadi.
 echo https://rustup.rs adresinden Rust'i kurun ve yeni bir terminal acin.
+exit /b 1
+
+:no_git
+echo [ZET HATA] Git bulunamadi.
+echo Paket komutlari icin https://git-scm.com adresinden Git kurun.
 exit /b 1

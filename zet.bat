@@ -1,87 +1,59 @@
 @echo off
-setlocal enabledelayedexpansion
-color 0A
+setlocal EnableExtensions
+chcp 65001 >nul
 
-REM =============================================
-REM   ZET LANG v0.3 — Evrensel Baslatici
-REM   Herhangi bir klasorden calisir.
-REM   Bosluklu ve parantezli yollari destekler.
-REM =============================================
-
-REM --- Zet'in kurulu oldugu yer (zet.bat'in yani) ---
 set "ZET_HOME=%~dp0"
 set "RUNTIME_DIR=%ZET_HOME%runtime"
 set "COMPILER=%ZET_HOME%bin\zet-compiler.exe"
 
-REM --- Derleyici mevcut mu? ---
 if not exist "%COMPILER%" goto :no_compiler
-
-REM --- Runtime klasoru mevcut mu? ---
 if not exist "%RUNTIME_DIR%\Cargo.toml" goto :no_runtime
 
-REM --- Dosya argumani ---
-if "%~1"=="" goto :interactive
+if "%~1"=="" goto :help
+if /I "%~1"=="--help" goto :compiler_command
+if /I "%~1"=="-h" goto :compiler_command
+if /I "%~1"=="--version" goto :compiler_command
+if /I "%~1"=="-V" goto :compiler_command
+if /I "%~1"=="--lsp" goto :compiler_command
+
 set "USER_FILE=%~f1"
-goto :run
-
-:interactive
-echo.
-echo   ============================================
-echo     ZET LANG v0.3
-echo     Zero Trust - Guvenmedigin Kodu Derleme
-echo   ============================================
-echo.
-echo   Kullanim:  zet dosya.zt
-echo   Ornek:     zet ornek.zt
-echo.
-echo   Veya bir .zt dosyasini bu ikona surukleyin.
-echo.
-set /p "USER_INPUT=  Dosya yolu girin> "
-if "!USER_INPUT!"=="" goto :eof
-set "USER_FILE=!USER_INPUT:"=!"
-goto :run
-
-:run
-REM --- Dosya var mi? ---
 if not exist "%USER_FILE%" goto :no_file
 
-REM --- Kullanicinin .zt dosyasini runtime'a kopyala ---
-copy /Y "%USER_FILE%" "%RUNTIME_DIR%\run.zt" >nul 2>&1
+where cargo >nul 2>&1
+if errorlevel 1 goto :no_rust
 
-REM --- Runtime dizinine gir ve derle ---
 pushd "%RUNTIME_DIR%"
-"%COMPILER%" run.zt
-set "EXIT_CODE=!ERRORLEVEL!"
+"%COMPILER%" "%USER_FILE%"
+set "EXIT_CODE=%ERRORLEVEL%"
 popd
-
-REM --- Eger cift tiklama ile acildiysa bekle ---
-if "%~1"=="" (
-    echo.
-    echo Cikis icin bir tusa basin...
-    pause >nul
-)
-
-endlocal
 exit /b %EXIT_CODE%
 
+:compiler_command
+pushd "%RUNTIME_DIR%"
+"%COMPILER%" %1
+set "EXIT_CODE=%ERRORLEVEL%"
+popd
+exit /b %EXIT_CODE%
+
+:help
+"%COMPILER%" --help
+exit /b %ERRORLEVEL%
+
 :no_compiler
-color 0C
-echo [HATA] zet-compiler.exe bulunamadi!
-echo Beklenen konum: %COMPILER%
-echo Lutfen kurulumu tekrar yapin.
-pause
+echo [ZET HATA] Derleyici bulunamadi: "%COMPILER%"
+echo Paketi yeniden indirip tamamen cikarin.
 exit /b 1
 
 :no_runtime
-color 0C
-echo [HATA] Runtime klasoru bulunamadi!
-echo Beklenen konum: %RUNTIME_DIR%
-echo Lutfen kurulumu tekrar yapin.
-pause
+echo [ZET HATA] Runtime bulunamadi: "%RUNTIME_DIR%"
+echo Paketi yeniden indirip tamamen cikarin.
+exit /b 1
+
+:no_rust
+echo [ZET HATA] Rust/Cargo bulunamadi.
+echo https://rustup.rs adresinden Rust'i kurun ve yeni bir terminal acin.
 exit /b 1
 
 :no_file
-color 0C
-echo [HATA] Dosya bulunamadi: %USER_FILE%
-pause
+echo [ZET HATA] Dosya bulunamadi: "%USER_FILE%"
 exit /b 1

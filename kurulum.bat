@@ -1,75 +1,93 @@
 @echo off
-title Zet Lang Kurulum Sihirbazi
+setlocal EnableExtensions
+chcp 65001 >nul
+title Zet Lang v0.4 Kurulum
 color 0A
 
-echo ==========================================
-echo      ZET LANG KURULUM SIHIRBAZI
-echo         Zero Trust Language v0.3
-echo ==========================================
-echo.
-
-REM --- 1. RUST KONTROLU ---
-echo [1/5] Rust derleyicisi kontrol ediliyor...
-cargo --version >nul 2>&1
-if %errorLevel% neq 0 (
-    color 0C
-    echo.
-    echo [KRITIK HATA] Bilgisayarinizda Rust -Cargo- yuklu degil!
-    echo Zet, Rust altyapisini kullanir. Once Rust'i kurmalisiniz.
-    echo.
-    echo Rust yukleme sayfasi aciliyor...
-    timeout /t 3 >nul
-    start https://rustup.rs/
-    echo.
-    echo Rust'i kurduktan sonra lutfen bu kuruluma tekrar tiklayin.
-    pause
-    exit
-)
-echo     - Rust bulundu. Devam ediliyor...
-echo.
-
-REM --- 2. YONETICI IZNI KONTROLU ---
-net session >nul 2>&1
-if %errorLevel% neq 0 (
-    color 0C
-    echo [HATA] Yonetici izni gerekli!
-    echo Lutfen bu dosyaya Sag Tiklayip "Yonetici Olarak Calistir" deyin.
-    pause
-    exit
-)
-
-REM --- 3. KAYNAK VE HEDEF ---
 set "SOURCE_DIR=%~dp0"
-set "TARGET_DIR=C:\Zet"
+set "TARGET_DIR=%LOCALAPPDATA%\Programs\Zet"
 
-echo [2/5] Eski kurulumlar temizleniyor...
-if exist "%TARGET_DIR%" rmdir /S /Q "%TARGET_DIR%"
-mkdir "%TARGET_DIR%"
+echo ==========================================
+echo          ZET LANG v0.4 KURULUM
+echo ==========================================
+echo.
 
-echo [3/5] Dosyalar kopyalaniyor...
+echo [1/5] Gereksinimler kontrol ediliyor...
+where cargo >nul 2>&1
+if errorlevel 1 goto :no_rust
+
+if not exist "%SOURCE_DIR%bin\zet-compiler.exe" goto :broken_package
+if not exist "%SOURCE_DIR%runtime\Cargo.toml" goto :broken_package
+if not exist "%SOURCE_DIR%zet.bat" goto :broken_package
+echo       Rust ve paket dosyalari hazir.
+
+echo [2/5] Kurulum klasoru hazirlaniyor...
+if not exist "%TARGET_DIR%" mkdir "%TARGET_DIR%"
+if errorlevel 1 goto :install_error
+
+echo [3/5] Zet dosyalari kopyalaniyor...
 xcopy /E /I /Y "%SOURCE_DIR%bin" "%TARGET_DIR%\bin" >nul
+if errorlevel 1 goto :install_error
 xcopy /E /I /Y "%SOURCE_DIR%runtime" "%TARGET_DIR%\runtime" >nul
-copy /Y "%SOURCE_DIR%zet.bat" "%TARGET_DIR%\" >nul
-if exist "%SOURCE_DIR%ornek.zt" copy /Y "%SOURCE_DIR%ornek.zt" "%TARGET_DIR%\" >nul
+if errorlevel 1 goto :install_error
+copy /Y "%SOURCE_DIR%zet.bat" "%TARGET_DIR%\zet.bat" >nul
+if errorlevel 1 goto :install_error
+if exist "%SOURCE_DIR%ornek.zt" copy /Y "%SOURCE_DIR%ornek.zt" "%TARGET_DIR%\ornek.zt" >nul
+if exist "%SOURCE_DIR%README.md" copy /Y "%SOURCE_DIR%README.md" "%TARGET_DIR%\README.md" >nul
+if exist "%SOURCE_DIR%LICENSE" copy /Y "%SOURCE_DIR%LICENSE" "%TARGET_DIR%\LICENSE" >nul
 
-echo [4/5] Sistem yoluna (PATH) ekleniyor...
-powershell -Command "if (-not ([Environment]::GetEnvironmentVariable('Path','Machine') -like '*C:\Zet*')) { [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\Zet', 'Machine') }"
+echo [4/5] Kullanici PATH degiskeni guncelleniyor...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$target=[IO.Path]::GetFullPath('%TARGET_DIR%').TrimEnd('\'); $current=[Environment]::GetEnvironmentVariable('Path','User'); $entries=@($current -split ';' ^| Where-Object { $_ -and $_.TrimEnd('\') -ne $target }); [Environment]::SetEnvironmentVariable('Path', (($entries + $target) -join ';'), 'User')"
+if errorlevel 1 goto :install_error
 
-echo [5/5] Tamamlaniyor...
+echo [5/5] Kurulum dogrulaniyor...
+"%TARGET_DIR%\bin\zet-compiler.exe" --version
+if errorlevel 1 goto :install_error
+
 echo.
 echo ==========================================
-echo      KURULUM BASARIYLA TAMAMLANDI!
+echo       KURULUM BASARIYLA TAMAMLANDI
 echo ==========================================
 echo.
-echo   Kurulum dizini: C:\Zet
+echo Kurulum dizini:
+echo   %TARGET_DIR%
 echo.
-echo   Test etmek icin yeni bir terminal (CMD) acip:
+echo Yeni bir terminal acip su komutlari kullanin:
+echo   zet --version
+echo   zet "%TARGET_DIR%\ornek.zt"
 echo.
-echo     cd C:\Zet
-echo     zet ornek.zt
-echo.
-echo   Veya herhangi bir klasorden:
-echo.
-echo     zet dosyaniz.zt
+echo Not: Ilk program calistirmasi Rust bagimliliklarini
+echo derleyecegi icin sonraki calistirmalardan uzun surebilir.
 echo.
 pause
+exit /b 0
+
+:no_rust
+color 0C
+echo.
+echo [HATA] Rust bulunamadi.
+echo Zet programlari yerel makine koduna derlemek icin Rust gerektirir.
+echo https://rustup.rs adresinden Rust'i kurup bu dosyayi yeniden calistirin.
+start "" "https://rustup.rs/"
+echo.
+pause
+exit /b 1
+
+:broken_package
+color 0C
+echo.
+echo [HATA] Paket eksik veya bozuk.
+echo ZIP arsivini tamamen cikardiktan sonra kurulum.bat'i yeniden calistirin.
+echo.
+pause
+exit /b 1
+
+:install_error
+color 0C
+echo.
+echo [HATA] Kurulum tamamlanamadi.
+echo Hedef klasor: %TARGET_DIR%
+echo Dosya izinlerini kontrol edip tekrar deneyin.
+echo.
+pause
+exit /b 1

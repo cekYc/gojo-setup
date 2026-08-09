@@ -1,0 +1,7 @@
+*.bat text eol=crlf
+*.zt text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.exe binary
+*.zip binary

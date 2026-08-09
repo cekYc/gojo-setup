@@ -1,19 +1,13 @@
-# .gitignore for GojoSetup
 # Rust/Cargo build outputs
 /target/
 **/target/
 **/*.rs.bk
 
-# Windows
-*.cmd
-*.ps1
-
-# Logs
-*.log
-
-# Misc
+# Editor and operating system files
+.vscode/
 .DS_Store
 Thumbs.db
+*.log
 
-# VS Code
-.vscode/
+# Local release archives
+/*.zip

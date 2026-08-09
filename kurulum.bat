@@ -1,14 +1,14 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title Zet Lang v0.6.0 Kurulum
+title Zet Lang v0.6.5 Kurulum
 color 0A
 
 set "SOURCE_DIR=%~dp0"
 set "TARGET_DIR=%LOCALAPPDATA%\Programs\Zet"
 
 echo ==========================================
-echo         ZET LANG v0.6.0 KURULUM
+echo         ZET LANG v0.6.5 KURULUM
 echo ==========================================
 echo.
 

@@ -17,10 +17,12 @@ if /I "%~1"=="--version" goto :compiler_command
 if /I "%~1"=="-V" goto :compiler_command
 if /I "%~1"=="--lsp" goto :compiler_command
 if /I "%~1"=="new" goto :compiler_command
+if /I "%~1"=="search" goto :compiler_command
 if /I "%~1"=="add" goto :package_command
 if /I "%~1"=="remove" goto :package_command
 if /I "%~1"=="install" goto :package_command
 if /I "%~1"=="update" goto :package_command
+if /I "%~1"=="publish" goto :package_command
 
 where cargo >nul 2>&1
 if errorlevel 1 goto :no_rust

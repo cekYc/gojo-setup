@@ -34,10 +34,10 @@ if [ "$#" -eq 0 ]; then
 fi
 
 case "$1" in
-  --help|-h|--version|-V|--lsp|new)
+  --help|-h|--version|-V|--lsp|new|search)
     exec "$COMPILER" "$@"
     ;;
-  add|remove|install|update)
+  add|remove|install|update|publish)
     if ! command -v git >/dev/null 2>&1; then
       echo "[ZET HATA] Git bulunamadi." >&2
       echo "Paket komutlari icin Git kurun: https://git-scm.com" >&2

@@ -11,3 +11,5 @@ Thumbs.db
 
 # Local release archives
 /*.zip
+/*.tar.gz
+/*.sha256

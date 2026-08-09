@@ -1,4 +1,7 @@
 *.bat text eol=crlf
+*.sh text eol=lf
+zet text eol=lf
+*.yml text eol=lf
 *.zt text eol=lf
 *.rs text eol=lf
 *.toml text eol=lf

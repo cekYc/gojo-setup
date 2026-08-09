@@ -5,6 +5,7 @@ chcp 65001 >nul
 set "ZET_HOME=%~dp0"
 set "RUNTIME_DIR=%ZET_HOME%runtime"
 set "COMPILER=%ZET_HOME%bin\zet-compiler.exe"
+set "ZET_RUNTIME_DIR=%RUNTIME_DIR%"
 
 if not exist "%COMPILER%" goto :no_compiler
 if not exist "%RUNTIME_DIR%\Cargo.toml" goto :no_runtime
@@ -23,7 +24,7 @@ where cargo >nul 2>&1
 if errorlevel 1 goto :no_rust
 
 pushd "%RUNTIME_DIR%"
-"%COMPILER%" "%USER_FILE%"
+"%COMPILER%" "%USER_FILE%" %2 %3 %4 %5 %6 %7 %8 %9
 set "EXIT_CODE=%ERRORLEVEL%"
 popd
 exit /b %EXIT_CODE%

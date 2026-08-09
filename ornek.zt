@@ -1,8 +1,8 @@
-// Zet Lang v0.4 — hizli tur
+// Zet Lang v0.4.5 — hızlı tur
 
 struct Paket {
     ad: String,
-    surum: i64
+    surum: String
 }
 
 nondet fn bolme(a: i64, b: i64) -> i64! {
@@ -13,9 +13,9 @@ nondet fn bolme(a: i64, b: i64) -> i64! {
 }
 
 nondet fn main() -> Void {
-    println("=== Zet Lang v0.4 ===")
+    println("=== Zet Lang v0.4.5 ===")
 
-    let paket = Paket { ad: "Zet", surum: 4 }
+    let paket = Paket { ad: "Zet", surum: "0.4.5" }
     println("Paket: " + paket.ad)
 
     let sayilar = [10, 20, 30]
@@ -28,5 +28,5 @@ nondet fn main() -> Void {
         _ => { println("Sonuc: " + sonuc) }
     }
 
-    println("v0.4 kurulumu calisiyor.")
+    println("v0.4.5 kurulumu çalışıyor.")
 }

@@ -1,0 +1,60 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_PATH=$0
+while [ -L "$SCRIPT_PATH" ]; do
+  SCRIPT_DIR=$(CDPATH= cd -P -- "$(dirname -- "$SCRIPT_PATH")" >/dev/null 2>&1 && pwd)
+  LINK_TARGET=$(readlink "$SCRIPT_PATH")
+  case "$LINK_TARGET" in
+    /*) SCRIPT_PATH=$LINK_TARGET ;;
+    *) SCRIPT_PATH=$SCRIPT_DIR/$LINK_TARGET ;;
+  esac
+done
+
+ZET_HOME=$(CDPATH= cd -P -- "$(dirname -- "$SCRIPT_PATH")" >/dev/null 2>&1 && pwd)
+RUNTIME_DIR=$ZET_HOME/runtime
+COMPILER=$ZET_HOME/bin/zet-compiler
+
+if [ ! -x "$COMPILER" ]; then
+  echo "[ZET HATA] Derleyici bulunamadı veya çalıştırılabilir değil: $COMPILER" >&2
+  echo "Paketi yeniden indirip tamamen çıkartın." >&2
+  exit 1
+fi
+
+if [ ! -f "$RUNTIME_DIR/Cargo.toml" ]; then
+  echo "[ZET HATA] Runtime bulunamadı: $RUNTIME_DIR" >&2
+  echo "Paketi yeniden indirip tamamen çıkartın." >&2
+  exit 1
+fi
+
+export ZET_RUNTIME_DIR=$RUNTIME_DIR
+
+if [ "$#" -eq 0 ]; then
+  exec "$COMPILER" --help
+fi
+
+case "$1" in
+  --help|-h|--version|-V|--lsp)
+    exec "$COMPILER" "$@"
+    ;;
+esac
+
+USER_FILE=$1
+case "$USER_FILE" in
+  /*) ;;
+  *) USER_FILE=$PWD/$USER_FILE ;;
+esac
+
+if [ ! -f "$USER_FILE" ]; then
+  echo "[ZET HATA] Dosya bulunamadı: $USER_FILE" >&2
+  exit 1
+fi
+
+if ! command -v cargo >/dev/null 2>&1; then
+  echo "[ZET HATA] Rust/Cargo bulunamadı." >&2
+  echo "Rust stable kurun: https://rustup.rs" >&2
+  exit 1
+fi
+
+shift
+exec "$COMPILER" "$USER_FILE" "$@"

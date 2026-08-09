@@ -1,0 +1,135 @@
+name: Build platform packages
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ZET_VERSION: 0.4.5
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            os: windows-2025
+            binary: zet-compiler.exe
+          - platform: linux-x64
+            os: ubuntu-24.04
+            binary: zet-compiler
+          - platform: linux-arm64
+            os: ubuntu-24.04-arm
+            binary: zet-compiler
+          - platform: macos-arm64
+            os: macos-15
+            binary: zet-compiler
+          - platform: macos-x64
+            os: macos-15-intel
+            binary: zet-compiler
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout setup repository
+        uses: actions/checkout@v4
+
+      - name: Checkout compiler source
+        uses: actions/checkout@v4
+        with:
+          repository: cekYc/zet-lang-source
+          ref: ${{ github.ref_type == 'tag' && github.ref_name || 'main' }}
+          path: compiler-source
+
+      - name: Select Rust stable
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+
+      - name: Build compiler
+        shell: bash
+        run: cargo build --manifest-path compiler-source/Cargo.toml --release --bin zet-compiler --locked
+
+      - name: Verify compiler version
+        shell: bash
+        run: ./compiler-source/target/release/${{ matrix.binary }} --version | grep "${ZET_VERSION}"
+
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $name = "ZetSetup-v$env:ZET_VERSION-${{ matrix.platform }}"
+          $stage = Join-Path $env:RUNNER_TEMP $name
+          New-Item -ItemType Directory -Force -Path (Join-Path $stage "bin") | Out-Null
+          Copy-Item -Recurse -Force runtime (Join-Path $stage "runtime")
+          Copy-Item "compiler-source/target/release/${{ matrix.binary }}" (Join-Path $stage "bin/${{ matrix.binary }}")
+          Copy-Item kurulum.bat,zet.bat,README.md,LICENSE,VERSION,ornek.zt $stage
+          $archive = Join-Path $env:GITHUB_WORKSPACE "$name.zip"
+          Compress-Archive -Path $stage -DestinationPath $archive -CompressionLevel Optimal
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
+          "$hash  $name.zip" | Set-Content -NoNewline -Encoding ascii "$archive.sha256"
+
+      - name: Package Linux and macOS
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          name="ZetSetup-v${ZET_VERSION}-${{ matrix.platform }}"
+          stage="$RUNNER_TEMP/$name"
+          mkdir -p "$stage/bin"
+          cp -R runtime "$stage/runtime"
+          cp "compiler-source/target/release/${{ matrix.binary }}" "$stage/bin/zet-compiler"
+          cp install.sh zet README.md LICENSE VERSION ornek.zt "$stage/"
+          chmod +x "$stage/install.sh" "$stage/zet" "$stage/bin/zet-compiler"
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            codesign --force --sign - "$stage/bin/zet-compiler"
+          fi
+          archive="$GITHUB_WORKSPACE/$name.tar.gz"
+          tar -czf "$archive" -C "$RUNNER_TEMP" "$name"
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            shasum -a 256 "$archive" | sed "s#  .*/#  #" > "$archive.sha256"
+          else
+            sha256sum "$archive" | sed "s#  .*/#  #" > "$archive.sha256"
+          fi
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          path: |
+            ZetSetup-v${{ env.ZET_VERSION }}-${{ matrix.platform }}.*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" release-assets/* --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "${{ github.ref_name }}" release-assets/* \
+              --repo "${{ github.repository }}" \
+              --title "Zet Lang v${ZET_VERSION}" \
+              --notes "Windows, Linux ve macOS için Zet Lang v${ZET_VERSION} kullanıcı paketleri. Her arşivin SHA-256 dosyası yanında yayınlanır."
+          fi

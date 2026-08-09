@@ -39,10 +39,10 @@ jobs:
 
     steps:
       - name: Checkout setup repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Checkout compiler source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: cekYc/zet-lang-source
           ref: ${{ github.ref_type == 'tag' && github.ref_name || 'main' }}
@@ -100,7 +100,7 @@ jobs:
           fi
 
       - name: Upload package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.platform }}
           path: |
@@ -114,7 +114,7 @@ jobs:
 
     steps:
       - name: Download packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: release-*
           path: release-assets
